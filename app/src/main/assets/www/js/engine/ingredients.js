@@ -319,8 +319,9 @@ function findAdditives(items) {
     const key = info ? info.code : code;
     if (!found.has(key)) found.set(key, { code: key, info, via, cls: cls || null });
   };
-  walk(items, (it) => {
+  walk(items, (it, depth, isLeaf) => {
     for (const c of it.codes) put(c, it.name, it.cls);
+    if (!isLeaf) return; // a group like "Added flavour (natural flavouring substances)" is read from its parts
     const byName = additiveByName(it.name) || it.notes.map(additiveByName).find(Boolean);
     if (byName && !it.codes.length) put(byName, it.name, it.cls);
     const n = norm([it.name, ...it.notes].join(" "));
