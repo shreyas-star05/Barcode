@@ -1,0 +1,27 @@
+Cactus 4.2.2 @ 7a7cdaecce37: 3 files for android-arm64
+  android-arm64/cactus  1813464 bytes
+  android-arm64/cactus.h  1878 bytes
+  android-arm64/libcactus.a  3455054 bytes
+  skip cactus (not a library or header)
+  verified cactus.h
+  verified libcactus.a
+Engine ready in app/src/main/cpp/cactus/android-arm64 (2 files)
+Mirage weights: 21611043 bytes, sha256 OK
+total 3388
+drwxr-xr-x 2 runner runner    4096 Dec 14 18:15 .
+drwxr-xr-x 3 runner runner    4096 Dec 14 18:15 ..
+-rw-r--r-- 1 runner runner    1878 Dec 14 18:15 cactus.h
+-rw-r--r-- 1 runner runner 3455054 Dec 14 18:15 libcactus.a
+NDK: -PndkVersion=30.0.16248370
+Mirage engine is in the APK
+  0x0000000000000001 (NEEDED)       Shared library: [liblog.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libandroid.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libm.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libdl.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libc.so]
+  0x000000000000000e (SONAME)       Library soname: [libbarcode_mirage.so]
+000000000001a86c T Java_com_shreyas_barcode_MirageNative_describe
+000000000001a400 T Java_com_shreyas_barcode_MirageNative_lastError
+000000000001a228 T Java_com_shreyas_barcode_MirageNative_loadFile
+000000000001a3ac T Java_com_shreyas_barcode_MirageNative_models
+undefined dynamic symbols (from system libraries): 92

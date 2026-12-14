@@ -1,0 +1,4 @@
+   759016  1981-01-01 01:01   lib/arm64-v8a/libbarcode_mirage.so
+ 11064544  1981-01-01 01:01   lib/arm64-v8a/libmlkit_google_ocr_pipeline.so
+  6781940  1981-01-01 01:01   lib/armeabi-v7a/libmlkit_google_ocr_pipeline.so
+      542  1981-01-01 01:01   assets/www/index.html
