@@ -1,0 +1,4 @@
+OCRTEST engine=mlkit ok=true ms=9922 values=9 n={"addedSugars":28,"sugars":30.2,"transFat":0.1,"satFat":10.2,"fat":21,"carbs":68.4,"protein":6.1,"sodiumMg":310,"energyKcal":486} serving=30 claims=none ingredients=INGREDIENTS: Refined Wheat Flour (Maida), Sugar, Palm Oil, Cocoa Solids (5%), Invert Syrup, Emulsifiers (322, 471), Raising Agents (503(i), 500(1), lodised Salt, Artificial Flavouring Substances (Vanilla). CONTAINS WHEAT, SOY. MAY CONTAIN MILK.
+OCRTEST engine=mirage ok=false error=Mirage needs a 64-bit ARM phone
+MLKIT lines=44 devanagari=1 ms=9922
+MIRAGE ok=false ms=0

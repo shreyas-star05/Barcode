@@ -1,0 +1,90 @@
+12-14 18:18:12.949   531   559 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-14 18:18:12.949   531   559 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-14 18:18:12.949   531   559 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-14 18:18:13.160   531   561 I ActivityManager: Start proc 2918:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.shreyas.barcode.debug/org.chromium.content.app.SandboxedProcessService0:0}
+12-14 18:18:13.322   531   561 I ActivityManager: Start proc 2943:com.google.android.webview:webview_service/u0a133 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-14 18:18:13.487   531   561 I ActivityManager: Start proc 2976:com.android.chrome/u0a150 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-14 18:18:13.582   531   559 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-14 18:18:13.582   531   559 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-14 18:18:13.582   531   559 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-14 18:18:13.644  2918  2918 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-14 18:18:14.212   531   559 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-14 18:18:14.212   531   559 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-14 18:18:14.212   531   559 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-14 18:18:14.333   531   559 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-14 18:18:14.333   531   559 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-14 18:18:14.333   531   559 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-14 18:18:14.371   531   559 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-14 18:18:14.371   531   559 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-14 18:18:14.371   531   559 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-14 18:18:15.666   531   561 I ActivityManager: Start proc 3335:com.google.android.webview:webview_apk/u0a133 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-14 18:18:16.154  2476  2476 D BarcodeWeb: LOG INSETS top=49 bottom=24 @https://appassets.androidplatform.net/js/app.js:114
+12-14 18:18:16.173  2476  2476 D BarcodeWeb: LOG THEME light @https://appassets.androidplatform.net/js/app.js:109
+12-14 18:18:16.183  2476  2476 D BarcodeWeb: LOG SCREEN home @https://appassets.androidplatform.net/js/app.js:67
+12-14 18:18:16.185  2476  2476 D BarcodeWeb: LOG READY @https://appassets.androidplatform.net/js/app.js:140
+12-14 18:18:17.315  3335  3487 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-14 18:18:18.394  2476  2476 D BarcodeWeb: LOG DEMO loaded @https://appassets.androidplatform.net/js/demo.js:33
+12-14 18:18:18.394  2476  2476 D BarcodeWeb: LOG THEME light @https://appassets.androidplatform.net/js/app.js:109
+12-14 18:18:18.394  2476  2476 D BarcodeWeb: LOG SCREEN home @https://appassets.androidplatform.net/js/app.js:67
+12-14 18:19:18.774  2476  2476 D BarcodeWeb: LOG MIRAGE supported=false installed=false reason=Mirage needs a 64-bit ARM phone @https://appassets.androidplatform.net/js/ui/settings.js:20
+12-14 18:19:18.774  2476  2476 D BarcodeWeb: LOG SCREEN settings @https://appassets.androidplatform.net/js/app.js:67
+12-14 18:19:23.119  2476  2476 D BarcodeWeb: LOG SCREEN how @https://appassets.androidplatform.net/js/app.js:67
+12-14 18:19:25.202  5817  6395 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MlkitBarcodeUi.optional:231818100000]
+12-14 18:19:18.774  2476  2476 D BarcodeWeb: LOG MIRAGE supported=false installed=false reason=Mirage needs a 64-bit ARM phone @https://appassets.androidplatform.net/js/ui/settings.js:20
+12-14 18:19:18.774  2476  2476 D BarcodeWeb: LOG SCREEN settings @https://appassets.androidplatform.net/js/app.js:67
+12-14 18:19:23.119  2476  2476 D BarcodeWeb: LOG SCREEN how @https://appassets.androidplatform.net/js/app.js:67
+12-14 18:19:25.202  5817  6395 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MlkitBarcodeUi.optional:231818100000]
+12-14 18:19:27.475  2476  2476 D BarcodeWeb: LOG SCREEN home @https://appassets.androidplatform.net/js/app.js:67
+12-14 18:19:29.508  2476  2476 D BarcodeWeb: LOG SCREEN result @https://appassets.androidplatform.net/js/app.js:67
+12-14 18:19:33.548  2476  2476 D BarcodeWeb: LOG SCREEN home @https://appassets.androidplatform.net/js/app.js:67
+12-14 18:19:36.922  2476  2476 D BarcodeWeb: LOG THEME dark @https://appassets.androidplatform.net/js/app.js:109
+12-14 18:19:36.942  2476  2476 D BarcodeWeb: LOG SCREEN home @https://appassets.androidplatform.net/js/app.js:67
+12-14 18:19:42.288  2476  2476 D BarcodeWeb: LOG SCREEN result @https://appassets.androidplatform.net/js/app.js:67
+12-14 18:19:46.607  2476  2476 D BarcodeWeb: LOG MIRAGE supported=false installed=false reason=Mirage needs a 64-bit ARM phone @https://appassets.androidplatform.net/js/ui/settings.js:20
+12-14 18:19:46.607  2476  2476 D BarcodeWeb: LOG SCREEN settings @https://appassets.androidplatform.net/js/app.js:67
+12-14 18:20:01.746  2476  2476 D BarcodeWeb: LOG THEME light @https://appassets.androidplatform.net/js/app.js:109
+12-14 18:20:01.891  2476  2476 D BarcodeWeb: LOG THEME light @https://appassets.androidplatform.net/js/app.js:109
+12-14 18:20:01.892  2476  2476 D BarcodeWeb: LOG INSETS top=49 bottom=0 @https://appassets.androidplatform.net/js/app.js:114
+12-14 18:20:02.868  2476  2476 D BarcodeWeb: LOG INSETS top=49 bottom=24 @https://appassets.androidplatform.net/js/app.js:114
+12-14 18:20:16.225  2476  6735 I BarcodeTest: HTTP 404 world.openfoodfacts.org/api/v2/product/8909818766837.json 72b
+12-14 18:20:16.923  2476  2476 D BarcodeWeb: LOG LOOKUP code=8909818766837 status=missing @https://appassets.androidplatform.net/js/ui/home.js:155
+12-14 18:20:16.923  2476  2476 D BarcodeWeb: LOG SCREEN label @https://appassets.androidplatform.net/js/app.js:67
+12-14 18:20:30.726  2476  6677 I BarcodeTest: MLKIT lines=44 devanagari=1 ms=9922
+12-14 18:20:30.726  2476  6677 I BarcodeTest: MIRAGE ok=false ms=0
+12-14 18:20:30.788  2476  2476 D BarcodeWeb: LOG OCRTEST engine=mlkit ok=true ms=9922 values=9 n={"addedSugars":28,"sugars":30.2,"transFat":0.1,"satFat":10.2,"fat":21,"carbs":68.4,"protein":6.1,"sodiumMg":310,"energyKcal":486} serving=30 claims=none ingredients=INGREDIENTS: Refined Wheat Flour (Maida), Sugar, Palm Oil, Cocoa Solids (5%), Invert Syrup, Emulsifiers (322, 471), Raising Agents (503(i), 500(1), lodised Salt, Artificial Flavouring Substances (Vanilla). CONTAINS WHEAT, SOY. MAY CONTAIN MILK. @https://appassets.androidplatform.net/js/demo.js:72
+12-14 18:20:30.788  2476  2476 D BarcodeWeb: LOG OCRTEST engine=mirage ok=false error=Mirage needs a 64-bit ARM phone @https://appassets.androidplatform.net/js/demo.js:67
+12-14 18:20:30.789  2476  2476 D BarcodeWeb: LOG SCREEN review @https://appassets.androidplatform.net/js/app.js:67
+12-14 18:20:42.875  2476  6735 I BarcodeTest: MLKIT lines=23 devanagari=0 ms=8344
+12-14 18:20:42.875  2476  6735 I BarcodeTest: MIRAGE ok=false ms=0
+12-14 18:20:42.918  2476  2476 D BarcodeWeb: LOG OCRTEST engine=mlkit ok=true ms=8344 values=8 n={"sugars":2.6,"satFat":7.5,"fat":15.3,"carbs":63.5,"fibre":2.6,"protein":8.6,"sodiumMg":1232,"energyKcal":427} serving=none claims=high_protein ingredients=Ingredients: Noodles: Refined Wheat Flour (Maida) (60%), Edible Vegetable Oil (Palmolein), Salt, Thickeners (508, 412), Acidity Regulators (501(i), 500(i)), Humectant (451(i). Tastemaker: Mixed Spices (28.2%), Hydrolysed Groundnut Protein, Sugar, Salt, Flavour Enhancer (635), Colour (150d). Contains Wheat, Nut. @https://appassets.androidplatform.net/js/demo.js:72
+12-14 18:20:42.918  2476  2476 D BarcodeWeb: LOG OCRTEST engine=mirage ok=false error=Mirage needs a 64-bit ARM phone @https://appassets.androidplatform.net/js/demo.js:67
+12-14 18:20:42.919  2476  2476 D BarcodeWeb: LOG SCREEN review @https://appassets.androidplatform.net/js/app.js:67
+12-14 18:20:46.584  5817  6973 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MlkitBarcodeUi.optional:231818100000]
+12-14 18:20:47.217  2476  2476 W Barcode : scanner failed
+12-14 18:20:47.217  2476  2476 W Barcode : com.google.mlkit.common.MlKitException: Waiting for the Barcode UI module to be downloaded.
+12-14 18:20:47.217  2476  2476 W Barcode : 	at com.google.mlkit.vision.codescanner.internal.zze.zza(com.google.android.gms:play-services-code-scanner@@16.1.0:12)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at com.google.mlkit.vision.codescanner.internal.zzd.then(Unknown Source:4)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at com.google.android.gms.tasks.zzo.run(com.google.android.gms:play-services-tasks@@18.1.0:1)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at android.os.Looper.loop(Looper.java:294)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at java.lang.reflect.Method.invoke(Native Method)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-14 18:20:47.256  5817  6972 I GmsDebugLogger: [30] [VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitBarcodeUi.optional:231818100000]
+12-14 18:20:47.217  2476  2476 W Barcode : scanner failed
+12-14 18:20:47.217  2476  2476 W Barcode : com.google.mlkit.common.MlKitException: Waiting for the Barcode UI module to be downloaded.
+12-14 18:20:47.217  2476  2476 W Barcode : 	at com.google.mlkit.vision.codescanner.internal.zze.zza(com.google.android.gms:play-services-code-scanner@@16.1.0:12)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at com.google.mlkit.vision.codescanner.internal.zzd.then(Unknown Source:4)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at com.google.android.gms.tasks.zzo.run(com.google.android.gms:play-services-tasks@@18.1.0:1)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at android.os.Looper.loop(Looper.java:294)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at java.lang.reflect.Method.invoke(Native Method)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-14 18:20:47.217  2476  2476 W Barcode : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-14 18:20:47.256  5817  6972 I GmsDebugLogger: [30] [VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitBarcodeUi.optional:231818100000]

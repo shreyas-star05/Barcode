@@ -1,0 +1,1 @@
+    topResumedActivity=ActivityRecord{37cf123 u0 com.shreyas.barcode.debug/com.shreyas.barcode.MainActivity t8}

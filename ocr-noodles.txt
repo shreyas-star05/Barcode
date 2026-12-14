@@ -1,0 +1,4 @@
+OCRTEST engine=mlkit ok=true ms=8344 values=8 n={"sugars":2.6,"satFat":7.5,"fat":15.3,"carbs":63.5,"fibre":2.6,"protein":8.6,"sodiumMg":1232,"energyKcal":427} serving=none claims=high_protein ingredients=Ingredients: Noodles: Refined Wheat Flour (Maida) (60%), Edible Vegetable Oil (Palmolein), Salt, Thickeners (508, 412), Acidity Regulators (501(i), 500(i)), Humectant (451(i). Tastemaker: Mixed Spices (28.2%), Hydrolysed Groundnut Protein, Sugar, Salt, Flavour Enhancer (635), Colour (150d). Contains Wheat, Nut.
+OCRTEST engine=mirage ok=false error=Mirage needs a 64-bit ARM phone
+MLKIT lines=23 devanagari=0 ms=8344
+MIRAGE ok=false ms=0

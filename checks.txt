@@ -1,0 +1,14 @@
+page ready: yes
+page knows the status bar size: INSETS top=49 bottom=24
+Mirage on this emulator: MIRAGE supported=false installed=false reason=Mirage needs a 64-bit ARM phone @https://appassets.androidplatform.net/js/ui/settings.js:20
+back goes to the previous screen and stays in the app: yes
+follows the phone's night mode: yes
+switches back to light: yes
+real product looked up and scored on the phone: SCORED code=8901719134845 score=26 verdict=Avoid name=Parle-G Biscuit @https://appassets.androidplatform.net/js/ui/home.js:158
+product photo loaded: yes
+made-up barcode: LOOKUP code=8909818766837 status=missing
+biscuit: ML Kit read 9 values; 9/9 right; ingredients found
+  mirage:  ok=false error=Mirage needs a 64-bit ARM phone
+noodles: ML Kit read 8 values; 8/8 right; ingredients found
+  mirage:  ok=false error=Mirage needs a 64-bit ARM phone
+scan shortcut opened without a crash
