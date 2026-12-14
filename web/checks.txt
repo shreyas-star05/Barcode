@@ -1,0 +1,22 @@
+home lists the 5 sample products
+noodles verdict is Avoid or Poor
+FSSAI warnings show
+reasons are listed
+personal flags show
+claims section exists
+tapping an additive opens its info sheet
+share makes an image
+Ask Claude sends a prompt to Claude
+healthier options list appears
+scanning a known barcode opens its score
+a missing barcode goes to label photos
+energy read from the photo
+sugar read from the photo
+ingredients read from the photo
+claims from the front-of-pack photo were checked
+compare table has rows
+shop-mode list ranks products
+Mirage download button shows when supported
+ML Kit and Mirage shown side by side
+Mirage's reading can be used
+night theme applies
