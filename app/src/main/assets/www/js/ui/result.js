@@ -78,7 +78,7 @@ export function renderResult(App, params) {
 }
 
 function headCard(p, a) {
-  const img = p.image ? h("img", { src: p.image, alt: "", onerror: (e) => {
+  const img = p.image ? h("img", { src: p.image, alt: "", onload: () => console.log("IMG ok"), onerror: (e) => {
     console.log(`IMG failed ${p.image}`);
     e.target.remove();
   } }) : null;

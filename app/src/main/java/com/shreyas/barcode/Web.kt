@@ -18,8 +18,8 @@ import java.io.IOException
 
 /**
  * Barcode's screens are web pages inside the APK (assets/www), shown in a WebView.
- * The page loads nothing from the internet except product photos from Open Food Facts;
- * product lookups go through the native bridge (Net.kt).
+ * The page loads nothing from the internet itself: product photos from Open Food Facts and
+ * product lookups go through Net.kt.
  */
 object Web {
     const val HOST = "appassets.androidplatform.net"
@@ -55,8 +55,9 @@ object Web {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val host = request.url.host.orEmpty()
                 if (host == HOST) return loader.shouldInterceptRequest(request.url)
-                // Product photos from Open Food Facts may load; nothing else from the internet does.
-                if (request.method == "GET" && request.url.scheme == "https" && host in IMAGE_HOSTS) return null
+                // Product photos from Open Food Facts are fetched by the app itself (more reliable than the
+                // WebView's own connection on some networks); nothing else from the internet loads.
+                if (request.method == "GET" && request.url.scheme == "https" && host in IMAGE_HOSTS) return Net.image(request.url.toString())
                 return WebResourceResponse("text/plain", "utf-8", null)
             }
 

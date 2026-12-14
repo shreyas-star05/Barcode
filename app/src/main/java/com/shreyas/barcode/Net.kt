@@ -1,6 +1,7 @@
 package com.shreyas.barcode
 
 import android.util.Log
+import android.webkit.WebResourceResponse
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
@@ -14,6 +15,35 @@ object Net {
     private fun allowed(u: URL): Boolean {
         val host = u.host.lowercase()
         return u.protocol == "https" && (host == "openfoodfacts.org" || host.endsWith(".openfoodfacts.org"))
+    }
+
+    /** A product photo for the page. Called on the WebView's own background thread. */
+    fun image(url: String): WebResourceResponse {
+        val empty = WebResourceResponse("image/jpeg", null, null)
+        val u = try {
+            URL(url)
+        } catch (e: Exception) {
+            return empty
+        }
+        if (!allowed(u)) return empty
+        return try {
+            val conn = (u.openConnection() as HttpURLConnection).apply {
+                connectTimeout = 10_000
+                readTimeout = 15_000
+                instanceFollowRedirects = true
+                useCaches = true
+                setRequestProperty("User-Agent", UA)
+            }
+            if (conn.responseCode !in 200..299) {
+                conn.disconnect()
+                return empty
+            }
+            val type = conn.contentType?.substringBefore(';')?.trim()?.takeIf { it.startsWith("image/") } ?: "image/jpeg"
+            WebResourceResponse(type, null, conn.inputStream)
+        } catch (e: Exception) {
+            Log.w("BarcodeNet", "photo failed: ${e.javaClass.simpleName}")
+            empty
+        }
     }
 
     fun get(url: String): JSONObject {

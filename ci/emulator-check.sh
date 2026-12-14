@@ -112,7 +112,9 @@ if [ -n "$CODE" ]; then
     esac
   fi
   shot 18-real-product 8
-  logs | grep -q "IMG failed" && note "warning: product photo did not load: $(logs | grep -o 'IMG failed [^ ]*' | head -1)" || note "product photo: no load errors"
+  if logs | grep -q "IMG ok"; then note "product photo loaded: yes"
+  elif logs | grep -q "IMG failed"; then note "warning: product photo did not load: $(logs | grep -o 'IMG failed [^ ]*' | head -1)"
+  else note "warning: product photo neither loaded nor failed within 8 seconds"; fi
 else
   note "warning: could not pick a real product from Open Food Facts on the CI machine"
 fi
