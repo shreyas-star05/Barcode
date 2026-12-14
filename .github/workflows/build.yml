@@ -1,0 +1,202 @@
+name: Build Barcode
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Fetch the Cactus engine for Mirage (pinned, checksummed; skipped if unavailable)
+        run: |
+          mkdir -p ci-out
+          python3 ci/fetch_cactus.py app/src/main/cpp/cactus/android-arm64 ci-out/mirage-engine.txt
+          ls -la app/src/main/cpp/cactus/android-arm64 2>/dev/null | tee -a ci-out/mirage-engine.txt || true
+
+      - name: Build the APKs
+        run: |
+          chmod +x gradlew
+          NDKV=""
+          if [ -n "${ANDROID_NDK_LATEST_HOME:-}" ]; then NDKV="-PndkVersion=$(basename "$ANDROID_NDK_LATEST_HOME")"; fi
+          echo "NDK: ${NDKV:-default}" | tee -a ci-out/mirage-engine.txt
+          set -o pipefail
+          if ! ./gradlew assembleRelease assembleDebug $NDKV --no-daemon --stacktrace 2>&1 | tee ci-out/build-log.txt; then
+            if [ -d app/src/main/cpp/cactus ]; then
+              echo "BUILD WITH MIRAGE FAILED; building without Mirage" | tee -a ci-out/mirage-engine.txt
+              grep -E "error:|undefined|ld.lld|CMake Error" ci-out/build-log.txt | head -80 >> ci-out/mirage-engine.txt || true
+              cp ci-out/build-log.txt ci-out/build-log-mirage-failed.txt
+              rm -rf app/src/main/cpp/cactus
+              ./gradlew clean assembleRelease assembleDebug --no-daemon --stacktrace 2>&1 | tee ci-out/build-log.txt
+            else
+              exit 1
+            fi
+          fi
+
+      - name: Name the APKs and check what is inside
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk Barcode.apk
+          cp app/build/outputs/apk/debug/app-debug.apk BarcodeTest.apk
+          ls -la *.apk | tee -a ci-out/build-log.txt
+          unzip -l Barcode.apk | grep -E "lib/|assets/www/index.html" | tee ci-out/apk-contents.txt
+          if unzip -l Barcode.apk | grep -q "lib/arm64-v8a/libbarcode_mirage.so"; then
+            echo "Mirage engine is in the APK" | tee -a ci-out/mirage-engine.txt
+            mkdir -p /tmp/apk && unzip -o -q Barcode.apk "lib/arm64-v8a/libbarcode_mirage.so" -d /tmp/apk
+            BIN=$(ls -d $ANDROID_HOME/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin | tail -1)
+            "$BIN/llvm-readelf" -d /tmp/apk/lib/arm64-v8a/libbarcode_mirage.so | grep -E "NEEDED|SONAME" | tee -a ci-out/mirage-engine.txt
+            "$BIN/llvm-nm" -D --defined-only /tmp/apk/lib/arm64-v8a/libbarcode_mirage.so | grep -E "Java_" | tee -a ci-out/mirage-engine.txt
+            "$BIN/llvm-nm" -D --undefined-only /tmp/apk/lib/arm64-v8a/libbarcode_mirage.so > ci-out/mirage-undefined.txt
+            echo "undefined dynamic symbols (from system libraries): $(wc -l < ci-out/mirage-undefined.txt)" | tee -a ci-out/mirage-engine.txt
+          else
+            echo "Mirage engine is NOT in this APK" | tee -a ci-out/mirage-engine.txt
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: '*.apk'
+
+      - name: Save the build log to the ci-results-build branch
+        if: always()
+        run: |
+          mkdir -p ci-out
+          cd ci-out
+          echo "run ${{ github.run_number }}, commit ${{ github.sha }}, job status ${{ job.status }}" > RUN.txt
+          git init -q -b ci-results-build
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -qm "Build output for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-results-build
+
+      - name: Publish as a release (easy phone download)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Barcode build ${{ github.run_number }}
+          body: |
+            Download **Barcode.apk** on your Android phone (Android 8 or newer) and open it to install or update.
+            A new build installs over the old one and keeps your history and profiles.
+          files: Barcode.apk
+
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Scoring engine tests
+        run: |
+          mkdir -p ci-out
+          set -o pipefail
+          node --test tests/engine/engine.test.mjs 2>&1 | tee ci-out/engine-tests.txt
+
+      - name: Score real products sold in India from Open Food Facts
+        run: node ci/off-report.mjs 2>&1 | tee ci-out/off-run.txt
+
+      - name: Save results to the ci-results-engine branch
+        if: always()
+        run: |
+          mkdir -p ci-out
+          cd ci-out
+          echo "run ${{ github.run_number }}, commit ${{ github.sha }}, job status ${{ job.status }}" > RUN.txt
+          git init -q -b ci-results-engine
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -qm "Engine output for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-results-engine
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Tap through every screen in Chrome with a pretend phone
+        run: |
+          pip install "playwright>=1.49"
+          python3 tests/web/run_ui.py
+
+      - name: Save screenshots to the ci-results-web branch
+        if: always()
+        run: |
+          mkdir -p ci-out
+          cd ci-out
+          echo "run ${{ github.run_number }}, commit ${{ github.sha }}, job status ${{ job.status }}" > RUN.txt
+          git init -q -b ci-results-web
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -qm "Web check output for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-results-web
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # The host SwiftShader GPU makes the newest emulator close as soon as a WebView draws,
+      # so the check runs with the emulator's in-guest renderer.
+      - name: Tap through Barcode on an Android 14 emulator and check the Android side end to end
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disk-size: 8G
+          cores: 3
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu guest -noaudio -no-boot-anim
+          script: bash ci/emulator-check.sh
+
+      - name: Save screenshots to the ci-results-emulator branch
+        if: always()
+        run: |
+          mkdir -p ci-out
+          cd ci-out
+          echo "run ${{ github.run_number }}, commit ${{ github.sha }}, job status ${{ job.status }}" > RUN.txt
+          git init -q -b ci-results-emulator
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -qm "Emulator output for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-results-emulator

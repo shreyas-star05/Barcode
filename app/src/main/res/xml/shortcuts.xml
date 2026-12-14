@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="scan"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_scan"
+        android:shortcutShortLabel="@string/shortcut_scan"
+        android:shortcutLongLabel="@string/shortcut_scan_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.shreyas.barcode"
+            android:targetClass="com.shreyas.barcode.MainActivity">
+            <extra android:name="action" android:value="scan" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="label"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_label"
+        android:shortcutShortLabel="@string/shortcut_label"
+        android:shortcutLongLabel="@string/shortcut_label_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.shreyas.barcode"
+            android:targetClass="com.shreyas.barcode.MainActivity">
+            <extra android:name="action" android:value="label" />
+        </intent>
+    </shortcut>
+</shortcuts>

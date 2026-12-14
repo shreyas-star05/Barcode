@@ -101,11 +101,17 @@ export const App = {
     const pref = Store.settings().theme;
     const night = pref === "dark" || (pref === "system" && (this.info.night ?? window.matchMedia("(prefers-color-scheme: dark)").matches));
     document.documentElement.dataset.theme = night ? "dark" : "light";
+    try {
+      window.BarcodeNative?.setBars?.(!night);
+    } catch (e) {
+      /* browser preview */
+    }
     console.log(`THEME ${night ? "dark" : "light"}`);
   },
   setInsets(top, bottom) {
     document.documentElement.style.setProperty("--it", `${top || 0}px`);
     document.documentElement.style.setProperty("--ib", `${bottom || 0}px`);
+    if (top || bottom) console.log(`INSETS top=${Math.round(top || 0)} bottom=${Math.round(bottom || 0)}`);
   },
 };
 
@@ -140,6 +146,8 @@ function route(d) {
   if (d.action === "scan") import("./ui/home.js").then((m) => m.startScan(App));
   if (d.action === "label") App.go("label", {});
   if (d.demo) import("./demo.js").then((m) => m.runDemo(App, d)).catch((e) => console.error(e));
+  if (d.lookup) import("./ui/home.js").then((m) => m.handleBarcode(App, String(d.lookup)));
+  if (d.ocrtest) import("./demo.js").then((m) => m.ocrTest(App, d.ocrtest));
 }
 
 window.addEventListener("error", (e) => console.error(`JSERROR ${e.message} at ${e.filename}:${e.lineno}`));

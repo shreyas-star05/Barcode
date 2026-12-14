@@ -39,7 +39,49 @@ export function flattenOcr(ocr) {
       lines.push({ text: l.text || words.map((w) => w.text).join(" "), box, words });
     }
   }
-  return lines;
+  return deskew(lines);
+}
+
+/**
+ * Photos are rarely straight. The slope of long lines of words tells how tilted the label is;
+ * every box is turned back by that much, so a value on the far right still lines up with its row.
+ */
+export function skewOf(lines) {
+  const slopes = [];
+  for (const l of lines) {
+    const ws = l.words.filter((w) => w.box && String(w.text).trim()).slice().sort((a, b) => a.box[0] - b.box[0]);
+    if (ws.length < 3) continue;
+    const a = center(ws[0].box);
+    const b = center(ws[ws.length - 1].box);
+    const dx = b.x - a.x;
+    if (dx < 120) continue;
+    slopes.push((b.y - a.y) / dx);
+  }
+  if (slopes.length < 2) return 0;
+  slopes.sort((x, y) => x - y);
+  const s = slopes[Math.floor(slopes.length / 2)];
+  // Ignore tiny tilts (under about 0.25 degrees) and implausible ones (over about 11 degrees).
+  return Math.abs(s) < 0.004 || Math.abs(s) > 0.2 ? 0 : s;
+}
+
+function deskew(lines) {
+  const s = skewOf(lines);
+  if (!s) return lines;
+  const t = Math.atan(s);
+  const cos = Math.cos(t);
+  const sin = Math.sin(t);
+  const rot = (b) => {
+    const cx = (b[0] + b[2]) / 2;
+    const cy = (b[1] + b[3]) / 2;
+    const w = b[2] - b[0];
+    const h = b[3] - b[1];
+    const x = cx * cos + cy * sin;
+    const y = -cx * sin + cy * cos;
+    // A tilted line's upright box is taller than its text; take back what the tilt added.
+    const hh = Math.max(4, h - Math.abs(w * sin));
+    return [x - w / 2, y - hh / 2, x + w / 2, y + hh / 2];
+  };
+  return lines.map((l) => ({ ...l, box: rot(l.box), words: l.words.map((w) => ({ ...w, box: rot(w.box) })), skew: s }));
 }
 
 function numericTokens(words) {
@@ -83,22 +125,31 @@ export function readNutrition(ocr) {
     });
     if (!cands.length) continue;
     // Energy: prefer the kcal line over kJ.
-    let line = cands[0];
-    if (key === "energy") line = cands.find((l) => /kcal|calorie/i.test(l.text)) || cands[0];
-    const lc = center(line.box);
-    // The label is the words before the first number on the line ("Energy", not the "kJ" after "1850").
-    const ordered = line.words.slice().sort((a, b) => a.box[0] - b.box[0]);
-    const firstNum = ordered.findIndex((w) => /\d/.test(w.text) && !/^\(?\s*(mg|g|kcal|kj)\s*\)?$/i.test(w.text));
-    const labelWords = firstNum > 0 ? ordered.slice(0, firstNum) : firstNum === 0 ? [] : ordered;
-    const labelRight = labelWords.length ? Math.max(...labelWords.map((w) => w.box[2])) : line.box[0];
-    const band = (w) => {
-      const c = center(w.box);
-      return Math.abs(c.y - lc.y) <= Math.max(lc.h, c.h) * 0.6;
-    };
-    let nums = numericTokens(allWords.filter((w) => band(w) && w.box[0] >= labelRight - 4));
-    // Drop numbers that belong to the label itself, like "100" in "per 100 g".
-    nums = nums.filter((t) => !(t.v === 100 && /100\s*(g|ml)/i.test(line.text) && t.c.x < labelRight + 5));
-    if (!nums.length) continue;
+    if (key === "energy") cands.sort((a, b) => (/kcal|calorie/i.test(b.text) ? 1 : 0) - (/kcal|calorie/i.test(a.text) ? 1 : 0));
+    // The first candidate line with numbers beside it wins (an ingredient list can mention "salt" too).
+    let line = null;
+    let nums = [];
+    for (const cand of cands) {
+      const lc = center(cand.box);
+      // The label is the words before the first number on the line ("Energy", not the "kJ" after "1850").
+      const ordered = cand.words.slice().sort((a, b) => a.box[0] - b.box[0]);
+      const firstNum = ordered.findIndex((w) => /\d/.test(w.text) && !/^\(?\s*(mg|g|kcal|kj)\s*\)?$/i.test(w.text));
+      const labelWords = firstNum > 0 ? ordered.slice(0, firstNum) : firstNum === 0 ? [] : ordered;
+      const labelRight = labelWords.length ? Math.max(...labelWords.map((w) => w.box[2])) : cand.box[0];
+      const band = (w) => {
+        const c = center(w.box);
+        return Math.abs(c.y - lc.y) <= Math.max(lc.h, c.h) * 0.6;
+      };
+      let ns = numericTokens(allWords.filter((w) => band(w) && w.box[0] >= labelRight - 4));
+      // Drop numbers that belong to the label itself, like "100" in "per 100 g".
+      ns = ns.filter((t) => !(t.v === 100 && /100\s*(g|ml)/i.test(cand.text) && t.c.x < labelRight + 5));
+      if (ns.length) {
+        line = cand;
+        nums = ns;
+        break;
+      }
+    }
+    if (!line) continue;
     let pick;
     let how;
     if (header) {
@@ -151,11 +202,19 @@ export function readIngredients(ocr) {
   const lines = flattenOcr(ocr).slice().sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0]);
   let text = (ocr.text && ocr.text.trim()) || lines.map((l) => l.text).join("\n");
   text = text.replace(/-\s*\n\s*/g, "").replace(/\s*\n\s*/g, " ");
-  const at = text.search(/ingred[il]ents?\s*[:\-–]?/i);
+  // English list first; a Hindi or Marathi list ("सामग्री", "घटक", "अवयव") only when there is no English one.
+  let at = text.search(/ingred[il]ents?\s*[:\-–]?/i);
+  const hindi = /(सामग्री|घटक|अवयव)\s*[:\-–]/;
+  if (at < 0) at = text.search(hindi);
   if (at < 0) return { text: text.trim(), found: false };
   let out = text.slice(at);
   const stop = out.slice(12).search(/\b(nutrition(?:al)? (?:information|facts|value)|typical values|best before|use by|mfd\b|mfg\b|manufactured|packed (?:by|on)|marketed by|net (?:wt|weight|quantity)|m\.?r\.?p|batch no|fssai lic|lic\.? no|customer care|consumer care|store in|storage)/i);
   if (stop >= 0) out = out.slice(0, stop + 12);
+  // The same list repeated in Hindi after the English one is left out.
+  if (!hindi.test(out.slice(0, 12))) {
+    const hi = out.slice(12).search(hindi);
+    if (hi >= 0) out = out.slice(0, hi + 12);
+  }
   return { text: out.trim(), found: true };
 }
 

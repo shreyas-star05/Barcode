@@ -2,7 +2,7 @@
 // and browser checks. The real app never calls this.
 
 import { Store } from "./store.js";
-import { score, saveScored } from "./flows.js";
+import { score, saveScored, readPhoto, mirageToOcr } from "./flows.js";
 
 const SAMPLES = [
   { barcode: "8900000000017", name: "Masala instant noodles", brand: "Sample", quantity: "70 g", unit: "g", source: "off", category: "en:instant-noodles",
@@ -32,12 +32,17 @@ export function runDemo(App, d) {
     Store.setActive("me");
     console.log("DEMO loaded");
   }
+  if (d.theme) {
+    Store.setSetting("theme", d.theme);
+    App.applyTheme();
+  }
   const screen = d.screen;
   if (!screen) {
     App.render();
     return;
   }
-  if (screen === "result") App.go("result", { id: `b${d.code || "8900000000017"}` });
+  if (screen === "home") App.home();
+  else if (screen === "result") App.go("result", { id: `b${d.code || "8900000000017"}` });
   else if (screen === "compare") App.go("compare", { ids: ["b8900000000017", "b8900000000024", "b8900000000031"] });
   else if (screen === "review") App.go("review", { product: JSON.parse(JSON.stringify(SAMPLES[3])) });
   else if (screen === "label") App.go("label", { reason: "Demo: this product isn't in Open Food Facts yet." });
@@ -47,4 +52,24 @@ export function runDemo(App, d) {
   } else App.go(screen, {});
   if (d.open) setTimeout(() => document.getElementById(d.open)?.setAttribute("open", ""), 300);
   if (d.scrollTo) setTimeout(() => document.getElementById(d.scrollTo)?.scrollIntoView({ block: "start" }), 400);
+}
+
+/** Test build only: a label photo read on the phone (CI pushes a test picture), checked and shown. */
+export function ocrTest(App, r) {
+  if (!r.ok) {
+    console.log(`OCRTEST failed error=${r.error}`);
+    return;
+  }
+  let first = null;
+  for (const x of r.results || []) {
+    const ocr = x.engine === "mirage" && x.ok ? mirageToOcr(x.json, x.w || r.w, x.h || r.h) : x.ocr;
+    if (!x.ok || !ocr) {
+      console.log(`OCRTEST engine=${x.engine} ok=false error=${x.error}`);
+      continue;
+    }
+    const read = readPhoto(ocr);
+    first = first || read;
+    console.log(`OCRTEST engine=${x.engine} ok=true ms=${x.ms} values=${read.nutritionFound} n=${JSON.stringify(read.n)} serving=${read.serving ? read.serving.size : "none"} claims=${read.claims.join("|") || "none"} ingredients=${(read.ingredients || "none").slice(0, 400)}`);
+  }
+  if (first) App.go("review", { product: { n: first.n, ingredientsText: first.ingredients, claims: first.claims, serving: first.serving, source: "label" } });
 }

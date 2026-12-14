@@ -103,7 +103,7 @@ async function capture(App, slot, source) {
     if (r.error !== "cancelled") App.toast(`Couldn't read the photo: ${r.error}`);
     return;
   }
-  const outs = (r.results || []).map((x) => ({ ...x, ocr: x.engine === "mirage" && x.ok ? mirageToOcr(x.json, r.w, r.h) : x.ocr }));
+  const outs = (r.results || []).map((x) => ({ ...x, ocr: x.engine === "mirage" && x.ok ? mirageToOcr(x.json, x.w || r.w, x.h || r.h) : x.ocr }));
   const okOuts = outs.filter((x) => x.ok && x.ocr);
   if (!okOuts.length) {
     App.toast(`No text found. ${outs.map((x) => x.error).filter(Boolean).join(" ")}`);

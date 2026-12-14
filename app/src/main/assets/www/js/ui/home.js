@@ -152,8 +152,10 @@ export async function handleBarcode(App, code) {
   const done = App.busy("Looking it up in Open Food Facts…");
   const r = await lookup(code);
   done();
+  console.log(`LOOKUP code=${code} status=${r.status}`);
   if (r.status === "found") {
     const a = score(r.product);
+    console.log(`SCORED code=${code} score=${a.score} verdict=${a.verdict} name=${r.product.name || ""}`);
     const id = saveScored(r.product, a);
     App.go("result", { id, fresh: true });
     return;

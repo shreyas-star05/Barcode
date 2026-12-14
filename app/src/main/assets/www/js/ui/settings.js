@@ -17,6 +17,7 @@ export function renderSettings(App) {
   const m = App.main;
   const s = Store.settings();
   const ms = Native.mirageStatus();
+  console.log(`MIRAGE supported=${ms.supported} installed=${ms.installed} reason=${ms.reason || ""}`);
 
   // Reading labels
   m.append(h("div", { class: "glass card stack" },

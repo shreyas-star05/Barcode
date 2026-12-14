@@ -117,6 +117,40 @@ test("label reader converts kJ and salt", () => {
   assert.equal(r.n.sodiumMg, 480);
 });
 
+test("label reader lines up rows on a tilted photo", () => {
+  // A label photographed about 1.5 degrees off: rows rise to the right, values sit far right.
+  const slope = -0.026;
+  const W = (text, x0, x1, y) => ({ text, box: [x0, y + x0 * slope, x1, y + 24 + x1 * slope] });
+  const L = (text, x0, x1, y) => {
+    const parts = text.split(" ");
+    const words = parts.map((w, i) => W(w, x0 + ((x1 - x0) * i) / parts.length, x0 + ((x1 - x0) * (i + 1)) / parts.length - 6, y));
+    const ys = words.flatMap((w) => [w.box[1], w.box[3]]);
+    return { text, box: [x0, Math.min(...ys), x1, Math.max(...ys)], words };
+  };
+  const rows = [["Energy", "1787 kJ / 427 kcal"], ["Fat", "15.3 g"], ["of which saturates", "7.5 g"], ["Carbohydrate", "63.5 g"], ["of which sugars", "2.6 g"], ["Fibre", "2.6 g"], ["Protein", "8.6 g"], ["Salt", "3.08 g"]];
+  const blocks = [{ lines: [L("NUTRITION INFORMATION", 40, 480, 20), L("Typical values", 40, 300, 70), L("per 100 g", 900, 1060, 70)] }];
+  rows.forEach(([lab, val], i) => {
+    const y = 120 + i * 46;
+    blocks.push({ lines: [L(lab, 40, 40 + lab.length * 16, y)] });
+    blocks.push({ lines: [L(val, 1060 - val.length * 17, 1060, y)] });
+  });
+  blocks.push({ lines: [
+    L("Ingredients: Noodles: Refined Wheat Flour (Maida) (60%), Edible Vegetable Oil", 40, 1060, 520),
+    L("(Palmolein), Salt, Thickeners (508, 412), Acidity Regulators (501(i), 500(i)), Humectant", 40, 1060, 556),
+  ] });
+  const r = readNutrition({ blocks });
+  assert.deepEqual(r.n, { energyKcal: 427, fat: 15.3, satFat: 7.5, carbs: 63.5, sugars: 2.6, fibre: 2.6, protein: 8.6, sodiumMg: 1232 });
+});
+
+test("a Hindi copy of the ingredient list is left out", () => {
+  const r = readIngredients({ text: "INGREDIENTS: Refined Wheat Flour (Maida), Sugar, Palm Oil, Iodised Salt.\nसामग्री: मैदा, चीनी, पाम तेल, नमक" });
+  assert.equal(r.found, true);
+  assert.doesNotMatch(r.text, /सामग्री/);
+  const hi = readIngredients({ text: "सामग्री: मैदा, चीनी, पाम तेल, नमक" });
+  assert.equal(hi.found, true);
+  assert.match(hi.text, /^सामग्री/);
+});
+
 test("ingredients are cut out of a full photo's text", () => {
   const r = readIngredients({ text: "BRAND\nIngredients: Wheat flour (atta), Salt, Edib-\nle vegetable oil. Nutritional Information per 100 g Energy 350" });
   assert.equal(r.found, true);
