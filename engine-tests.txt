@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: simple whole foods score Excellent
+ok 1 - simple whole foods score Excellent
+  ---
+  duration_ms: 20.693484
+  type: 'test'
+  ...
+# Subtest: junk scores low and in a sensible order
+ok 2 - junk scores low and in a sensible order
+  ---
+  duration_ms: 10.477939
+  type: 'test'
+  ...
+# Subtest: caps: high-risk additive (aspartame) and hydrogenated fat
+ok 3 - caps: high-risk additive (aspartame) and hydrogenated fat
+  ---
+  duration_ms: 0.654253
+  type: 'test'
+  ...
+# Subtest: score parts add up and reasons explain the score
+ok 4 - score parts add up and reasons explain the score
+  ---
+  duration_ms: 0.919461
+  type: 'test'
+  ...
+# Subtest: same product, same score (deterministic)
+ok 5 - same product, same score (deterministic)
+  ---
+  duration_ms: 2.456881
+  type: 'test'
+  ...
+# Subtest: profile flags never change the score
+ok 6 - profile flags never change the score
+  ---
+  duration_ms: 2.837082
+  type: 'test'
+  ...
+# Subtest: claims are checked against FSSAI rules
+ok 7 - claims are checked against FSSAI rules
+  ---
+  duration_ms: 2.891484
+  type: 'test'
+  ...
+# Subtest: Nutri-Score 2023 matches known cases
+ok 8 - Nutri-Score 2023 matches known cases
+  ---
+  duration_ms: 0.163125
+  type: 'test'
+  ...
+# Subtest: ingredient reader: sections, percentages, INS numbers and allergen lines
+ok 9 - ingredient reader: sections, percentages, INS numbers and allergen lines
+  ---
+  duration_ms: 0.928395
+  type: 'test'
+  ...
+# Subtest: label reader picks the per-100 g column
+ok 10 - label reader picks the per-100 g column
+  ---
+  duration_ms: 3.496322
+  type: 'test'
+  ...
+# Subtest: label reader converts kJ and salt
+ok 11 - label reader converts kJ and salt
+  ---
+  duration_ms: 0.604969
+  type: 'test'
+  ...
+# Subtest: label reader lines up rows on a tilted photo
+ok 12 - label reader lines up rows on a tilted photo
+  ---
+  duration_ms: 0.927763
+  type: 'test'
+  ...
+# Subtest: a Hindi copy of the ingredient list is left out
+ok 13 - a Hindi copy of the ingredient list is left out
+  ---
+  duration_ms: 0.927253
+  type: 'test'
+  ...
+# Subtest: ingredients are cut out of a full photo's text
+ok 14 - ingredients are cut out of a full photo's text
+  ---
+  duration_ms: 0.269214
+  type: 'test'
+  ...
+# Subtest: Open Food Facts entries map cleanly
+ok 15 - Open Food Facts entries map cleanly
+  ---
+  duration_ms: 0.788684
+  type: 'test'
+  ...
+# Subtest: incomplete data asks for the nutrition table instead of guessing
+ok 16 - incomplete data asks for the nutrition table instead of guessing
+  ---
+  duration_ms: 0.158438
+  type: 'test'
+  ...
+# Subtest: misread numbers lower confidence
+ok 17 - misread numbers lower confidence
+  ---
+  duration_ms: 0.3057
+  type: 'test'
+  ...
+# Subtest: obvious unit slips in the data are fixed and listed
+ok 18 - obvious unit slips in the data are fixed and listed
+  ---
+  duration_ms: 0.758149
+  type: 'test'
+  ...
+# Subtest: NOVA uses categories, additive classes and Open Food Facts when the list can't be read
+ok 19 - NOVA uses categories, additive classes and Open Food Facts when the list can't be read
+  ---
+  duration_ms: 1.723369
+  type: 'test'
+  ...
+# Subtest: foreign-language lists are read from Open Food Facts' English ids
+ok 20 - foreign-language lists are read from Open Food Facts' English ids
+  ---
+  duration_ms: 0.669966
+  type: 'test'
+  ...
+# Subtest: phone reading slips in ingredient lists are repaired
+ok 21 - phone reading slips in ingredient lists are repaired
+  ---
+  duration_ms: 0.368483
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 152.487051

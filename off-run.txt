@@ -1,0 +1,31 @@
+Most scanned in India page 1: 49 products
+HTTP 503 for all p2
+Most scanned in India page 2: 50 products
+Biscuits page 1: 50 products
+Instant noodles page 1: 50 products
+Chips and crisps page 1: 50 products
+Soft drinks page 1: 50 products
+HTTP 503 for en:breakfast-cereals p1
+HTTP 503 for en:breakfast-cereals p1
+Breakfast cereals page 1: 50 products
+HTTP 503 for en:chocolates p1
+Chocolates page 1: 50 products
+HTTP 503 for en:dairies p1
+HTTP 503 for en:dairies p1
+Dairy page 1: 49 products
+HTTP 503 for en:fruit-juices p1
+Juices page 1: 50 products
+HTTP 503 for en:spreads p1
+Spreads page 1: 50 products
+Sauces page 1: 50 products
+Snacks page 1: 50 products
+# Barcode engine on real products sold in India
+
+Products fetched: 514. Enough nutrition data to score: 464. Errors: 0.
+
+- Nutri-Score grade same as Open Food Facts: 342/377 (91%); within one grade: 99%
+- NOVA group same as Open Food Facts: 394/395 (100%)
+- Verdicts: Avoid 228, Poor 144, Okay 43, Good 25, Excellent 24
+- Data slips fixed (unit errors): 13; ingredient lists read from Open Food Facts' English ids: 11; not in English: 0
+
+## Median score by group
