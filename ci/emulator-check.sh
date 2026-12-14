@@ -109,13 +109,25 @@ if [ -n "$CODE" ]; then
       *) problem "real product $CODE was not scored (${l:-no lookup logged})" ;;
     esac
   fi
-  shot 18-real-product 3
+  shot 18-real-product 8
+  logs | grep -q "IMG failed" && note "warning: product photo did not load: $(logs | grep -o 'IMG failed [^ ]*' | head -1)" || note "product photo: no load errors"
 else
   note "warning: could not pick a real product from Open Food Facts on the CI machine"
 fi
+# A made-up barcode (valid check digit) that Open Food Facts won't have: the app should ask for label photos.
+UNKNOWN=$(python3 -c 'import random
+b="8909"+"".join(random.choice("0123456789") for _ in range(8))
+s=sum(int(d)*(1 if i%2==0 else 3) for i,d in enumerate(b))
+print(b+str((10-s%10)%10))')
 A logcat -c || true
-go --es lookup 2000000000008
-waitlog "LOOKUP code=2000000000008 status=" 40 && note "unknown barcode: $(logs | grep -o 'LOOKUP code=2000000000008 status=[a-z]*' | head -1)" || problem "unknown barcode lookup did not finish"
+go --es lookup "$UNKNOWN"
+if waitlog "LOOKUP code=$UNKNOWN status=" 40; then
+  st=$(logs | grep -o "LOOKUP code=$UNKNOWN status=[a-z]*" | head -1)
+  note "made-up barcode: $st"
+  case "$st" in *status=missing*) : ;; *offline*) note "warning: Open Food Facts not reachable for the made-up barcode" ;; *) problem "made-up barcode $UNKNOWN gave $st" ;; esac
+else
+  problem "made-up barcode lookup did not finish"
+fi
 shot 19-unknown-barcode 3
 need "lookups"
 

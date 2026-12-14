@@ -8,8 +8,11 @@ export const OFF_FIELDS = [
   "nutriments", "nutrition_data_per", "ingredients_text", "ingredients_text_en", "allergens_tags", "traces_tags",
   "labels_tags", "categories_tags", "categories_hierarchy", "image_front_small_url", "image_front_url",
   "image_nutrition_url", "image_ingredients_url", "nova_group", "nutriscore_grade", "countries_tags", "completeness",
-  "product_quantity", "product_quantity_unit", "states_tags",
+  "product_quantity", "product_quantity_unit", "states_tags", "ingredients_lc", "lang", "ingredients",
 ].join(",");
+
+/** For searches (many products at once): the same, without the bulky parsed ingredient list. */
+export const OFF_SEARCH_FIELDS = OFF_FIELDS.split(",").filter((f) => f !== "ingredients").join(",");
 
 const LABEL_CLAIMS = {
   "en:no-added-sugar": "no_added_sugar", "en:sugar-free": "sugar_free", "en:low-sugar": "low_sugar",
@@ -22,6 +25,36 @@ const LABEL_CLAIMS = {
 };
 
 const num = (v) => (v === "" || v == null ? null : Number.isFinite(+v) ? +v : null);
+
+/**
+ * Open Food Facts' parsed ingredient list uses English ids ("en:palm-oil", "en:e322") whatever
+ * language the pack is in, so a French or German list can still be read in English.
+ */
+export function ingredientsFromIds(list, depth = 0) {
+  if (!Array.isArray(list) || !list.length || depth > 3) return "";
+  return list
+    .map((i) => {
+      const id = String(i.id || "");
+      let name = id.startsWith("en:") ? id.slice(3).replace(/-/g, " ") : String(i.text || "").trim();
+      if (!name) return "";
+      if (/^e\d{3,4}[a-z]*$/i.test(name)) name = "E" + name.slice(1);
+      const pct = num(i.percent);
+      const sub = ingredientsFromIds(i.ingredients, depth + 1);
+      return `${name}${pct != null ? ` (${pct}%)` : ""}${sub ? ` (${sub})` : ""}`;
+    })
+    .filter(Boolean)
+    .join(", ");
+}
+
+/** The ingredient list in English if there is one: English text, else rebuilt from the parsed ids, else whatever text exists. */
+function englishIngredients(p) {
+  if (p.ingredients_text_en) return { text: p.ingredients_text_en, from: "en" };
+  const lc = p.ingredients_lc || p.lang || "";
+  if (p.ingredients_text && lc === "en") return { text: p.ingredients_text, from: "en" };
+  const ids = ingredientsFromIds(p.ingredients);
+  if (ids) return { text: ids, from: "ids" };
+  return { text: p.ingredients_text || "", from: lc || "unknown" };
+}
 
 export function fromOff(p) {
   if (!p) return null;
@@ -64,6 +97,7 @@ export function fromOff(p) {
     sesame_seeds: "sesame", mustard: "mustard", fish: "fish", crustaceans: "crustacean", sulphur_dioxide_and_sulphites: "sulphite" };
   const fvl = num(nm["fruits-vegetables-legumes-estimate-from-ingredients_100g"]) ?? num(nm["fruits-vegetables-nuts-estimate-from-ingredients_100g"]);
   const name = p.product_name_en || p.product_name || p.generic_name_en || "";
+  const ing = englishIngredients(p);
   return {
     barcode: p.code,
     name: name.trim(),
@@ -72,7 +106,8 @@ export function fromOff(p) {
     unit,
     serving: sq ? { size: sq, unit } : null,
     n,
-    ingredientsText: p.ingredients_text_en || p.ingredients_text || "",
+    ingredientsText: ing.text,
+    ingredientsFrom: ing.from,
     claims: (p.labels_tags || []).map((t) => LABEL_CLAIMS[t]).filter(Boolean),
     categories: p.categories_tags || [],
     category: (p.categories_hierarchy || p.categories_tags || []).slice(-1)[0] || null,

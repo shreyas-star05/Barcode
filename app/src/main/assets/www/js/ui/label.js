@@ -68,7 +68,9 @@ function buildProduct() {
   if (merged.ingredients) out.ingredientsText = merged.ingredients;
   if (merged.serving && !out.serving) out.serving = merged.serving;
   if (merged.unit) out.unit = merged.unit;
-  const claims = [...new Set([...(p.claims || []), ...(draft.reads.front ? draft.reads.front.claims : []), ...merged.claims])];
+  // Claims come from the front of the pack only: a nutrition table or ingredient list mentions
+  // "protein" or "diet" without the pack claiming anything.
+  const claims = [...new Set([...(p.claims || []), ...(draft.reads.front ? draft.reads.front.claims : [])])];
   out.claims = claims;
   out.readHow = merged.how;
   return out;

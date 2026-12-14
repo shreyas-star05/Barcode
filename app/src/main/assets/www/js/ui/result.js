@@ -78,7 +78,10 @@ export function renderResult(App, params) {
 }
 
 function headCard(p, a) {
-  const img = p.image ? h("img", { src: p.image, alt: "", onerror: (e) => e.target.remove() }) : null;
+  const img = p.image ? h("img", { src: p.image, alt: "", onerror: (e) => {
+    console.log(`IMG failed ${p.image}`);
+    e.target.remove();
+  } }) : null;
   const conf = a.confidence ? h("span", { class: `conf ${a.confidence.level}` }, icon(a.confidence.level === "high" ? "check" : "info", 14), `${a.confidence.level[0].toUpperCase()}${a.confidence.level.slice(1)} confidence`) : null;
   return h("div", { class: "glass card result-head" }, img,
     h("div", { class: "grow stack", style: { gap: "6px" } },
@@ -180,6 +183,7 @@ function details(App, p, a) {
     });
     frag.append(sec(`Ingredients (${parsed.count})`, h("div", {},
       h("p", { class: "tiny muted" }, "Green helps, red hurts, orange is an additive. Percentages with ~ are estimated from the order on the label (heaviest first)."),
+      p.ingredientsFrom === "ids" ? h("p", { class: "tiny muted" }, "The pack's list isn't in English; this is Open Food Facts' English reading of it.") : null,
       h("div", {}, chips),
       parsed.contains.length ? h("p", { class: "small" }, h("b", {}, "Contains: "), parsed.contains.map((k) => ALLERGENS[k]?.label || k).join(", ")) : null,
       parsed.mayContain.length ? h("p", { class: "small" }, h("b", {}, "May contain: "), parsed.mayContain.map((k) => ALLERGENS[k]?.label || k).join(", ")) : null,

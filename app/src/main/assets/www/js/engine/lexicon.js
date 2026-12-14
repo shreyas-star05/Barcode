@@ -170,7 +170,7 @@ export const CLAIM_PATTERNS = [
   ["millet", /\bmillets?\b|\bragi\b|\bjowar\b|\bbajra\b/i],
   ["jaggery", /\bjaggery\b|\bgur\b/i],
   ["gluten_free", /\bgluten[- ]free\b/i],
-  ["low_calorie", /\blow[- ]cal(orie)?s?\b|\bdiet\b|\bguilt[- ]free\b/i],
+  ["low_calorie", /\blow[- ]cal(orie)?s?\b|(?<!(?:kcal|calorie|calories|balanced|daily|healthy|your|the|a|varied|normal|total)\s)\bdiet\b(?!\s*(?:of|for|and|is|must|should|plan))|\bguilt[- ]free\b/i],
   ["healthy", /\bhealthy\b|\bhealthier\b|\bgoodness\b|\bnutritious\b/i],
   ["no_maida", /\bno maida\b|\bmaida[- ]free\b|\bzero maida\b/i],
   ["no_palm_oil", /\bno palm oil\b|\bpalm oil[- ]free\b/i],

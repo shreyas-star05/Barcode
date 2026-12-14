@@ -117,6 +117,10 @@ def main():
         p.locator("#shot-nutrition").click()
         p.locator("#srcCamera").click()
         p.wait_for_function("document.querySelector('#shot-nutrition.done')", timeout=6000)
+        # The front of the pack is where claims come from.
+        p.locator("#shot-front").click()
+        p.locator("#srcCamera").click()
+        p.wait_for_function("document.querySelector('#shot-front.done')", timeout=6000)
         shot(p, "12-label-read")
         p.locator("#toReview").click()
         p.wait_for_selector("#n-energyKcal")
@@ -127,7 +131,7 @@ def main():
         shot(p, "13-review", full=True)
         p.locator("#scoreIt").click()
         p.wait_for_function("document.querySelector('#verdict')", timeout=6000)
-        ok(p.locator("#secClaims").count() == 1, "claims from the photo were checked")
+        ok(p.locator("#secClaims").count() == 1, "claims from the front-of-pack photo were checked")
         shot(p, "14-label-scored")
 
         # Compare, basket, profile, settings, how it works

@@ -32,7 +32,8 @@ object Mirage {
 
     private fun weightsFile(ctx: Context) = File(File(ctx.filesDir, "mirage"), "mirage.cact")
 
-    private fun arm64() = Build.SUPPORTED_64_BIT_ABIS.contains("arm64-v8a")
+    // The phone's main ABI. (x86 emulators also list arm64-v8a, through translation, but run the x86 build.)
+    private fun arm64() = Build.SUPPORTED_ABIS.firstOrNull() == "arm64-v8a"
 
     private fun loadLibrary(): Boolean {
         libLoaded?.let { return it }

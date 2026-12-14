@@ -3,6 +3,42 @@
 import { has, fmt } from "./util.js";
 
 /** Returns [{ key, level: "error"|"warn", text }] for numbers that don't add up. */
+// Ingredients that bring sodium. If none of these is on the list, a big salt number is likely a typing slip.
+const SODIUM_SOURCES = /salt|sodium|soda|namak|sauce|soy|soya|cheese|paneer|stock|bouillon|seasoning|masala|tastemaker|spice mix|msg|monosodium|glutamate|baking powder|brine|pickle|achar|papad|ketchup|seaweed|fish|prawn|shrimp|meat|chicken|mutton|egg|milk|whey|yeast extract|hydroly[sz]ed|disodium|ins\s*(?:50[01]|62[1-9]|63[1-5]|339|450|451|452|211|221|222|223|250|251|262|325|331|401|466|481)/i;
+
+/**
+ * Fixes obvious unit slips in the data before scoring (they are common in Open Food Facts entries
+ * and in hand-typed labels) and says what was changed. Changes n in place.
+ */
+export function repairNutrition(n, parsed, liquid) {
+  const fixes = [];
+  const per = liquid ? "100 ml" : "100 g";
+  const saltText = (mg) => `${fmt((mg * 2.5) / 1000, mg * 2.5 >= 10000 ? 0 : 2)} g`;
+  if (has(n.sodiumMg) && n.sodiumMg > 40000 && n.sodiumMg / 1000 <= 40000) {
+    const was = n.sodiumMg;
+    n.sodiumMg = was / 1000;
+    fixes.push({ key: "sodiumMg", level: "warn", text: `Salt was entered as ${saltText(was)} per ${per}, which can't be right. Read as ${saltText(n.sodiumMg)} (milligrams typed as grams).` });
+  } else if (has(n.sodiumMg) && n.sodiumMg > 1000 && parsed && parsed.count >= 1) {
+    const words = [parsed.text || "", ...parsed.flat.map((i) => [i.name, ...(i.notes || [])].join(" "))].join(" ");
+    const sodiumAdditive = (parsed.additives || []).some((a) => /sodium|salt/i.test(a.info ? a.info.n : ""));
+    if (!SODIUM_SOURCES.test(words) && !sodiumAdditive) {
+      const was = n.sodiumMg;
+      n.sodiumMg = was / 1000;
+      fixes.push({ key: "sodiumMg", level: "warn", text: `Salt was entered as ${saltText(was)} per ${per}, but nothing salty is on the ingredient list. Read as ${saltText(n.sodiumMg)} (milligrams typed as grams).` });
+    }
+  }
+  if (has(n.energyKcal) && n.energyKcal > 950 && (has(n.fat) || has(n.carbs) || has(n.protein))) {
+    const calc = 9 * (n.fat || 0) + 4 * (n.carbs || 0) + 4 * (n.protein || 0) + 2 * (n.fibre || 0);
+    const asKcal = n.energyKcal / 4.184;
+    if (calc > 0 && Math.abs(asKcal - calc) / calc < 0.25) {
+      const was = n.energyKcal;
+      n.energyKcal = Math.round(asKcal * 10) / 10;
+      fixes.push({ key: "energyKcal", level: "warn", text: `Energy was entered as ${fmt(was, 0)} kcal per ${per}; that is the kJ figure. Read as ${fmt(n.energyKcal, 0)} kcal.` });
+    }
+  }
+  return fixes;
+}
+
 export function sanityChecks(n, liquid) {
   const out = [];
   const per = liquid ? "100 ml" : "100 g";

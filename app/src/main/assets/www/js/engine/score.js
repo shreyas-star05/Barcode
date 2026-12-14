@@ -3,10 +3,10 @@
 import { CONFIG, ENGINE_VERSION } from "./config.js";
 import { parseIngredients } from "./ingredients.js";
 import { nutriScore, nutritionPoints, slopeAt, nextLowerThreshold } from "./nutriscore.js";
-import { nova } from "./nova.js";
+import { nova, recognised } from "./nova.js";
 import { fssaiWarnings, checkClaims, detectClaims, energyDense, estimateAdded } from "./india.js";
 import { personalFlags } from "./personal.js";
-import { sanityChecks, confidence } from "./checks.js";
+import { sanityChecks, confidence, repairNutrition } from "./checks.js";
 import { FVL_CATEGORIES, NOT_FVL } from "./lexicon.js";
 import { clamp, has, fmt, norm, round1 } from "./util.js";
 
@@ -69,6 +69,8 @@ export function analyze(product, profile = null) {
   const parsed = product.ingredientsText ? parseIngredients(product.ingredientsText) : null;
   const hasIngredients = !!(parsed && parsed.flat.length);
   const W = CONFIG.weights;
+  // Obvious unit slips in the data (salt in mg typed as g, kJ typed as kcal) are fixed first, and listed.
+  const fixes = repairNutrition(n, parsed, liquid);
 
   // ---------- Enough data? ----------
   const core = ["energyKcal", "sugars", "satFat", "sodiumMg", "fat", "protein"].filter((k) => has(n[k])).length;
@@ -168,14 +170,14 @@ export function analyze(product, profile = null) {
   const I = hasIngredients ? Q * S.quality + A * S.additives : 60;
 
   // ---------- Processing (NOVA) ----------
-  const nv = nova(parsed, { kind });
+  const nv = nova(parsed, { kind, categories: product.categories, offNova: product.offNova });
   const PC = CONFIG.processing;
   let P = PC.unknown;
   if (nv.known) {
     P = nv.group === 1 ? PC.nova1 : nv.group === 2 ? PC.nova2 : nv.group === 3 ? PC.nova3 : Math.max(PC.nova4Floor, PC.nova4 - PC.nova4PerMarker * Math.max(0, nv.markers.length - 1));
   }
   const NOVA_TEXT = { 1: "Unprocessed or minimally processed (NOVA 1)", 2: "Culinary ingredient (NOVA 2)", 3: "Processed (NOVA 3)", 4: "Ultra-processed (NOVA 4)" };
-  const processingItems = nv.known ? [{ type: nv.group >= 4 ? "bad" : nv.group === 3 ? "info" : "good", key: "nova", text: NOVA_TEXT[nv.group], detail: nv.markers.length ? `Signs: ${nv.markers.slice(0, 6).join(", ")}${nv.markers.length > 6 ? ` and ${nv.markers.length - 6} more` : ""}` : nv.group <= 2 ? "No industrial ingredients or additives." : "", impact: -(100 - P) * (W.processing / 100) }] : [];
+  const processingItems = nv.known ? [{ type: nv.group >= 4 ? "bad" : nv.group === 3 ? "info" : "good", key: "nova", text: NOVA_TEXT[nv.group], detail: nv.source === "off" ? "Group from Open Food Facts (the ingredient list couldn't be read here)." : nv.markers.length ? `Signs: ${nv.markers.slice(0, 6).join(", ")}${nv.markers.length > 6 ? ` and ${nv.markers.length - 6} more` : ""}` : nv.group <= 2 ? "No industrial ingredients or additives." : "", impact: -(100 - P) * (W.processing / 100) }] : [];
 
   // ---------- Combine ----------
   const raw = (N * W.nutrition + I * W.ingredients + P * W.processing) / 100;
@@ -218,7 +220,11 @@ export function analyze(product, profile = null) {
     }
   }
 
-  const issues = sanityChecks(n, liquid);
+  const issues = [...fixes, ...sanityChecks(n, liquid)];
+  const rec = hasIngredients ? recognised(parsed) : 1;
+  if (hasIngredients && parsed.count >= 2 && rec < 0.5) {
+    issues.push({ key: "ingredients", level: "warn", text: `Only ${Math.round(rec * 100)}% of the ingredient list was recognised (it may be in another language), so the ingredient part is less certain.${nv.source === "off" ? " Processing uses Open Food Facts' NOVA group." : ""}` });
+  }
   const conf = confidence({ n, parsed, issues, source: product.source, confirmed: product.confirmed, offComplete: product.offComplete });
   const claimKeys = [...new Set([...(product.claims || []), ...detectClaims(product.claimsText || "")])];
   const claims = checkClaims(claimKeys, n, parsed, liquid);
@@ -241,7 +247,7 @@ export function analyze(product, profile = null) {
     parts: {
       nutrition: { points: round1(N), weight: W.nutrition, grade: ns.grade.toUpperCase(), nutriScore: ns.score, items: nutritionItems },
       ingredients: { points: round1(I), weight: W.ingredients, quality: Q == null ? null : round1(Q), additives: A == null ? null : round1(A), items: qualityItems, additiveList: additiveItems, known: hasIngredients },
-      processing: { points: round1(P), weight: W.processing, nova: nv.group, markers: nv.markers, items: processingItems, known: nv.known },
+      processing: { points: round1(P), weight: W.processing, nova: nv.group, markers: nv.markers, items: processingItems, known: nv.known, source: nv.source || null },
     },
     caps: caps.filter((c) => !c.silent || c === capApplied),
     capApplied,

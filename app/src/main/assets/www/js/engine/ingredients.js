@@ -209,13 +209,40 @@ function allergenKeys(lists) {
   return [...keys];
 }
 
+/** Common slips when a phone reads a label: "lodised" for "Iodised", "500(1)" for "500(i)". */
+export function fixOcrSlips(t) {
+  return t
+    .replace(/\blod(i[sz]ed)\b/gi, "Iod$1")
+    .replace(/(\b\d{3,4}[a-z]?)\s*\(\s*(1{1,3})\s*\)/g, (m, c, ones) => `${c}(${"i".repeat(ones.length)})`)
+    .replace(/(\b\d{3,4}[a-z]?)\(\s*(i{1,3}|iv|vi{0,3})(?![\w)])/gi, "$1($2)");
+}
+
+/** Closes brackets left open at the end of a sentence, so one missing ")" can't swallow the rest of the list. */
+export function closeBrackets(t) {
+  let out = "";
+  let depth = 0;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (ch === "(") depth++;
+    else if (ch === ")") {
+      if (depth === 0) continue;
+      depth--;
+    } else if (ch === "." && depth > 0 && /^\.\s+[A-Z]/.test(t.slice(i, i + 3))) {
+      out += ")".repeat(depth);
+      depth = 0;
+    }
+    out += ch;
+  }
+  return out + ")".repeat(depth);
+}
+
 /** Parses the full ingredient text from a label or a database. */
 export function parseIngredients(input) {
-  let text = String(input || "")
+  let text = closeBrackets(fixOcrSlips(String(input || "")
     .replace(/[\[{]/g, "(")
     .replace(/[\]}]/g, ")")
     .replace(/\s+/g, " ")
-    .trim();
+    .trim()));
   text = text.replace(/^.*?\bingredients?\b\s*[:\-–]?\s*/i, "");
   const al = sliceAllergenStatements(text);
   text = al.text.replace(/\ballergen(?:s| information| advice| declaration)?\s*:?\s*(?=\s|$)/gi, " ");

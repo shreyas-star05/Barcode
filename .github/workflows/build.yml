@@ -28,6 +28,7 @@ jobs:
           mkdir -p ci-out
           python3 ci/fetch_cactus.py app/src/main/cpp/cactus/android-arm64 ci-out/mirage-engine.txt
           ls -la app/src/main/cpp/cactus/android-arm64 2>/dev/null | tee -a ci-out/mirage-engine.txt || true
+          cp app/src/main/cpp/cactus/android-arm64/*.h ci-out/ 2>/dev/null || true
 
       - name: Build the APKs
         run: |

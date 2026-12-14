@@ -15,15 +15,46 @@ function codeIsNova4(code) {
   return NOVA4_CODE_RANGES.some(([a, b]) => n >= a && n <= b);
 }
 
-/** parsed: result of parseIngredients(). Returns { group, markers: [{text, group}], known }. */
+// Open Food Facts' NOVA rules also use the product's category: a culinary ingredient (oil, sugar, honey,
+// vinegar...) is group 2, and these categories are at least group 3 even if the list doesn't say why.
+const CAT2 = new Set(["en:fats", "en:salts", "en:vinegars", "en:sugars", "en:honeys", "en:maple-syrups", "en:starches", "en:baking-powders"]);
+const CAT3 = new Set(["en:salty-snacks", "en:sugary-snacks", "en:chocolates", "en:candies", "en:sodas", "en:ice-creams", "en:cheeses",
+  "en:prepared-meats", "en:meals", "en:alcoholic-beverages", "en:wines", "en:beers", "en:tofu", "en:sausages", "en:baby-milks"]);
+const NOVA3_CLASSES = new Set(["preservative", "anti-caking-agent", "raising-agent"]);
+
+/** Share of the list (0..1) the engine understood: known foods, additive numbers or additive classes. */
+export function recognised(parsed) {
+  const real = (parsed?.flat || []).filter((i) => !i.statement);
+  if (!real.length) return 0;
+  return real.filter((i) => (i.category && i.category !== "other") || (i.codes && i.codes.length) || i.cls).length / real.length;
+}
+
+/**
+ * parsed: result of parseIngredients(). opts: { kind, categories (Open Food Facts tags), offNova }.
+ * Returns { group, markers, known, source }.
+ */
 export function nova(parsed, opts = {}) {
-  if (!parsed || !parsed.flat || parsed.flat.length === 0) return { group: null, markers: [], known: false };
+  const cats = new Set(opts.categories || []);
+  const offNova = [1, 2, 3, 4].includes(opts.offNova) ? opts.offNova : null;
+  if (!parsed || !parsed.flat || parsed.flat.length === 0) {
+    if (offNova) return { group: offNova, markers: [], known: true, source: "off" };
+    return { group: null, markers: [], known: false };
+  }
+  // A list we mostly couldn't read (another language, a garbled photo): use Open Food Facts' group if there is one.
+  if (recognised(parsed) < 0.5 && offNova) return { group: offNova, markers: [], known: true, source: "off" };
   const markers4 = [];
   const markers3 = [];
-  const NOVA3_CLASSES = new Set(["preservative", "anti-caking-agent", "raising-agent"]);
   const hasFlavourAdditive = (parsed.additives || []).some((a) => /flavour/.test(a.code));
+  const markerCode = (c) => codeIsNova4(c) || NOVA3_ADDITIVES.has(c);
   for (const it of parsed.flat) {
-    if (it.codes && it.codes.length) continue; // listed by additive name below
+    if (it.codes && it.codes.length) {
+      // "Thickener (508)": the class word counts when the number itself isn't a marker (as Open Food Facts does).
+      if (it.cls && !it.codes.some(markerCode)) {
+        if (NOVA4_ADDITIVE_CLASSES.has(it.cls)) markers4.push(`${it.name} (${it.codes.join(", ")})`);
+        else if (NOVA3_CLASSES.has(it.cls)) markers3.push(`${it.name} (${it.codes.join(", ")})`);
+      }
+      continue; // the numbers themselves are checked below
+    }
     if (it.cls) {
       // A class word with no number, e.g. "Emulsifier" or "Permitted synthetic colours".
       if (NOVA4_ADDITIVE_CLASSES.has(it.cls)) markers4.push(it.name);
@@ -44,6 +75,7 @@ export function nova(parsed, opts = {}) {
     else if (a.code === "synthetic-colour") markers4.push(label);
     else if (NOVA3_ADDITIVES.has(a.code)) markers3.push(label);
     else if (codeIsNova4(a.code)) markers4.push(label);
+    else if (a.info && (a.info.c || []).includes("preservative")) markers3.push(label);
   }
   const m4 = uniq(markers4);
   const m3 = uniq(markers3);
@@ -52,7 +84,12 @@ export function nova(parsed, opts = {}) {
   else if (m3.length) group = 3;
   // A culinary ingredient sold on its own (oil, ghee, sugar, salt, honey) is group 2.
   const real = parsed.flat.filter((i) => !i.statement);
-  if (group <= 3 && real.length === 1 && NOVA2_SINGLE.test(" " + norm(real[0].name) + " ")) group = 2;
-  if (group === 3 && opts.kind === "fat" && real.length <= 2 && m3.length <= 1) group = 2;
-  return { group, markers: group === 4 ? m4 : group === 3 ? m3 : [], known: true, count4: m4.length };
+  const mainIsCulinary = real.length > 0 && NOVA2_SINGLE.test(" " + norm(real[0].name) + " ");
+  if (group <= 3 && real.length === 1 && mainIsCulinary) group = 2;
+  // An oil or ghee with one helper (e.g. an antioxidant) is still a culinary ingredient.
+  if (group === 3 && opts.kind === "fat" && mainIsCulinary && real.length <= 2 && m3.length <= 1) group = 2;
+  // Category rules, as Open Food Facts applies them.
+  if (group < 4 && [...cats].some((c) => CAT2.has(c))) group = 2;
+  else if (group < 3 && [...cats].some((c) => CAT3.has(c))) group = 3;
+  return { group, markers: group === 4 ? m4 : group === 3 ? m3 : [], known: true, count4: m4.length, source: "ingredients" };
 }

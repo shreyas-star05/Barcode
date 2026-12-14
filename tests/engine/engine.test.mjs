@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { analyze, parseIngredients, readNutrition, readIngredients, readServing, fromOff, checkClaims, detectClaims, nutriScore } from "../../app/src/main/assets/www/js/engine/index.js";
+import { analyze, parseIngredients, readNutrition, readIngredients, readServing, fromOff, checkClaims, detectClaims, nutriScore, ingredientsFromIds } from "../../app/src/main/assets/www/js/engine/index.js";
 import { PRODUCTS } from "./fixtures.mjs";
 
 const score = (k, profile) => analyze(PRODUCTS[k], profile);
@@ -181,4 +181,50 @@ test("misread numbers lower confidence", () => {
   assert.equal(a.confidence.level, "low");
   assert.ok(a.issues.some((i) => i.key === "satFat"));
   assert.ok(a.issues.some((i) => i.key === "energy"));
+});
+
+test("obvious unit slips in the data are fixed and listed", () => {
+  const oats = analyze({ name: "Rolled oats", unit: "g", n: { energyKcal: 387, fat: 6.9, satFat: 1.7, carbs: 66, sugars: 1, fibre: 10, protein: 13, sodiumMg: 9500 }, ingredientsText: "Rolled Oats (100%)" });
+  assert.equal(oats.n.sodiumMg, 9.5);
+  assert.ok(oats.issues.some((i) => /nothing salty/.test(i.text)));
+  assert.ok(oats.score >= 80, `oats ${oats.score}`);
+  const noodles = analyze({ name: "Noodles", unit: "g", n: { energyKcal: 440, fat: 17, satFat: 8, carbs: 62, sugars: 3, fibre: 2, protein: 8, sodiumMg: 1698200 }, ingredientsText: "Refined wheat flour, palm oil, salt" });
+  assert.equal(noodles.n.sodiumMg, 1698.2);
+  const kj = analyze({ name: "Noodles", unit: "g", n: { energyKcal: 1787, fat: 15.3, satFat: 7.5, carbs: 63.5, sugars: 2.6, fibre: 2.6, protein: 8.6, sodiumMg: 1232 }, ingredientsText: "Refined wheat flour, palm oil, salt" });
+  assert.equal(Math.round(kj.n.energyKcal), 427);
+  const salty = analyze({ name: "Bhujia", unit: "g", n: { energyKcal: 560, fat: 35, satFat: 12, carbs: 45, sugars: 2, fibre: 5, protein: 12, sodiumMg: 1000 }, ingredientsText: "Gram flour, edible vegetable oil, salt, spices" });
+  assert.equal(salty.n.sodiumMg, 1000);
+  assert.ok(!salty.issues.some((i) => /Read as/.test(i.text)));
+});
+
+test("NOVA uses categories, additive classes and Open Food Facts when the list can't be read", () => {
+  const P = (ingredientsText, extra = {}) => analyze({ name: "x", unit: "g", n: { energyKcal: 300, fat: 10, satFat: 5, carbs: 40, sugars: 5, fibre: 2, protein: 10, sodiumMg: 200 }, ingredientsText, ...extra }).parts.processing;
+  assert.equal(P("Milk solids, citric acid", { categories: ["en:dairies", "en:cheeses"] }).nova, 3);
+  assert.equal(P("Honey, cinnamon", { categories: ["en:sweeteners", "en:honeys"] }).nova, 2);
+  const fr = P("Sucre, huile de palme, noisettes 13%, cacao maigre, lait écrémé en poudre, lactosérum en poudre, émulsifiants: lécithines [soja], vanilline", { offNova: 4 });
+  assert.equal(fr.nova, 4);
+  assert.equal(fr.source, "off");
+  assert.equal(P("Orange juice, potassium metabisulphite (224)").nova, 3);
+  assert.equal(P("Water, salt, thickener (508)").nova, 4);
+  assert.equal(P("Moong dal, edible vegetable oil", { kind: "fat" }).nova, 3);
+  assert.equal(P("Refined sunflower oil, antioxidant (319)", { kind: "fat" }).nova, 2);
+});
+
+test("foreign-language lists are read from Open Food Facts' English ids", () => {
+  const ids = [{ id: "en:sugar" }, { id: "en:palm-oil" }, { id: "en:hazelnut", percent: 13 }, { id: "en:emulsifier", ingredients: [{ id: "en:e322" }] }];
+  assert.equal(ingredientsFromIds(ids), "sugar, palm oil, hazelnut (13%), emulsifier (E322)");
+  const p = fromOff({ code: "1", product_name: "Pâte", ingredients_text: "Sucre, huile de palme", ingredients_lc: "fr", ingredients: ids, nutriments: { "energy-kcal_100g": 539, fat_100g: 31, "saturated-fat_100g": 11, sugars_100g: 56, proteins_100g: 6, salt_100g: 0.1 } });
+  assert.equal(p.ingredientsFrom, "ids");
+  const a = analyze(p);
+  assert.equal(a.parts.processing.nova, 4);
+  assert.ok(a.parts.ingredients.items.some((i) => /Sugar/i.test(i.text)));
+});
+
+test("phone reading slips in ingredient lists are repaired", () => {
+  const r = parseIngredients("Ingredients: Refined Wheat Flour (Maida), Sugar, Raising Agents (503(ii), 500(1)), lodised Salt, Humectant (451(i. Colour (150d).");
+  assert.ok(r.additives.some((a) => a.code === "500i"), r.additives.map((a) => a.code).join());
+  assert.ok(r.flat.some((i) => /^Iodised Salt$/i.test(i.name)));
+  assert.ok(r.additives.some((a) => a.code === "150d"));
+  assert.deepEqual(detectClaims("*%RDA per serve is based on a 2000 kcal diet."), []);
+  assert.deepEqual(detectClaims("Diet chiwda"), ["low_calorie"]);
 });

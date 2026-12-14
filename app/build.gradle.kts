@@ -23,10 +23,6 @@ android {
         versionCode = buildNumber
         versionName = "1.0.$buildNumber"
         buildConfigField("boolean", "WITH_MIRAGE", withMirage.toString())
-        // Phones (64- and 32-bit ARM) and the x86_64 emulator used by the CI check.
-        ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
-        }
         if (withMirage) {
             externalNativeBuild {
                 cmake {
@@ -60,12 +56,19 @@ android {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("barcode")
             resValue("string", "app_name", "Barcode")
+            // Phones only (64- and 32-bit ARM), which keeps the APK smaller.
+            ndk {
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            }
         }
         debug {
             // Separate test app for the CI emulator check; it can load sample data.
             applicationIdSuffix = ".debug"
             signingConfig = signingConfigs.getByName("barcode")
             resValue("string", "app_name", "Barcode test")
+            ndk {
+                abiFilters += listOf("arm64-v8a", "x86_64")
+            }
         }
     }
 

@@ -31,7 +31,7 @@ async function search(cat, page) {
   const q = new URLSearchParams({ countries_tags: "en:india", fields: OFF_FIELDS, page_size: "50", page: String(page), sort_by: "unique_scans_n" });
   if (cat) q.set("categories_tags", cat);
   const url = `${OFF}/api/v2/search?${q}`;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 6; i++) {
     try {
       const r = await fetch(url, { headers: { "User-Agent": UA } });
       if (r.ok) return (await r.json()).products || [];
@@ -39,7 +39,7 @@ async function search(cat, page) {
     } catch (e) {
       console.log(`fetch failed for ${cat || "all"}: ${e.message}`);
     }
-    await sleep(8000 * (i + 1));
+    await sleep(10000 * (i + 1));
   }
   return [];
 }
@@ -90,6 +90,10 @@ for (const [code, { raw, groups: g }] of seen) {
       bad: (a.top?.bad || []).slice(0, 3).map((r) => r.text),
       good: (a.top?.good || []).slice(0, 2).map((r) => r.text),
       issues: (a.issues || []).map((i) => i.text),
+      fixes: (a.issues || []).filter((i) => /Read as/.test(i.text)).map((i) => i.text),
+      novaSource: a.parts?.processing?.source || null,
+      ingredientsFrom: prod.ingredientsFrom,
+      ingredients: (prod.ingredientsText || "").slice(0, 160),
     });
   } catch (e) {
     errors.push({ code, error: String(e && e.stack ? e.stack : e) });
@@ -118,6 +122,7 @@ md.push(``);
 md.push(`- Nutri-Score grade same as Open Food Facts: ${gradeSame.length}/${gradeRows.length} (${pct(gradeSame.length, gradeRows.length)}); within one grade: ${pct(gradeOff1.length, gradeRows.length)}`);
 md.push(`- NOVA group same as Open Food Facts: ${novaSame.length}/${novaRows.length} (${pct(novaSame.length, novaRows.length)})`);
 md.push(`- Verdicts: ${Object.entries(bands).map(([k, v]) => `${k} ${v}`).join(", ")}`);
+md.push(`- Data slips fixed (unit errors): ${scored.filter((r) => r.fixes.length).length}; ingredient lists read from Open Food Facts' English ids: ${scored.filter((r) => r.ingredientsFrom === "ids").length}; not in English: ${scored.filter((r) => !["en", "ids"].includes(r.ingredientsFrom) && r.ingredients).length}`);
 md.push(``);
 md.push(`## Median score by group`);
 md.push(`| Group | Products | Median |`);
@@ -133,6 +138,8 @@ md.push(``, `## Highest 20`, ...head, ...byScore.slice(0, 20).map(line));
 md.push(``, `## Lowest 20`, ...head, ...byScore.slice(-20).reverse().map(line));
 md.push(``, `## Nutri-Score grade differs from Open Food Facts (up to 40)`, ...head, ...gradeRows.filter((r) => r.ourGrade !== r.offGrade).slice(0, 40).map(line));
 md.push(``, `## NOVA differs from Open Food Facts (up to 40)`, ...head, ...novaRows.filter((r) => r.ourNova !== r.offNova).slice(0, 40).map(line));
+md.push(``, `### Their ingredient lists`, ...novaRows.filter((r) => r.ourNova !== r.offNova).slice(0, 40).map((r) => `- ${r.name} (${r.ingredientsFrom}): ${r.ingredients || "(none)"}`));
+md.push(``, `## Data slips fixed`, ...scored.filter((r) => r.fixes.length).map((r) => `- ${r.name}: ${r.fixes.join(" ")}`));
 md.push(``, `## All scored products`, ...head, ...byScore.map(line));
 if (errors.length) md.push(``, `## Errors`, ...errors.map((e) => `- ${e.code}: ${e.error.split("\n").slice(0, 3).join(" / ")}`));
 

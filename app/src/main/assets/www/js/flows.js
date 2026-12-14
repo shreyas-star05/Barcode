@@ -1,7 +1,7 @@
 // The app's logic without the screens: looking products up, scoring, saving, alternatives,
 // and turning OCR output into fields.
 
-import { analyze, fromOff, offUsable, OFF_FIELDS, readNutrition, readIngredients, readClaims, readServing, parseIngredients, ENGINE_VERSION } from "./engine/index.js";
+import { analyze, fromOff, offUsable, OFF_FIELDS, OFF_SEARCH_FIELDS, readNutrition, readIngredients, readClaims, readServing, parseIngredients, ENGINE_VERSION } from "./engine/index.js";
 import { Native } from "./native.js";
 import { Store } from "./store.js";
 
@@ -20,9 +20,21 @@ export function validBarcode(code) {
   return (10 - (sum % 10)) % 10 === check;
 }
 
+/** Open Food Facts is sometimes busy (HTTP 503) or the network blips: try again a couple of times. */
+async function getJsonRetry(url, tries = 3) {
+  let r;
+  for (let i = 0; i < tries; i++) {
+    r = await Native.getJson(url);
+    if (r.ok && !(r.status >= 500)) return r;
+    if (r.status >= 400 && r.status < 500 && r.status !== 429) return r;
+    if (i < tries - 1) await new Promise((res) => setTimeout(res, 1200 * (i + 1)));
+  }
+  return r;
+}
+
 /** Looks a barcode up in Open Food Facts. Returns { status: "found"|"partial"|"missing"|"offline", product }. */
 export async function lookup(code) {
-  const r = await Native.getJson(`${OFF}/api/v2/product/${code}.json?fields=${OFF_FIELDS}`);
+  const r = await getJsonRetry(`${OFF}/api/v2/product/${code}.json?fields=${OFF_FIELDS}`);
   if (!r.ok) {
     if (r.status === 404) return { status: "missing", product: null };
     return { status: "offline", product: null, error: r.error || r.status };
@@ -53,8 +65,8 @@ export function saveScored(product, a) {
 /** Better-scoring products in the same Open Food Facts category, sold in India. */
 export async function alternatives(product, current) {
   if (!product.category) return { ok: false, reason: "no-category" };
-  const url = `${OFF}/api/v2/search?categories_tags=${encodeURIComponent(product.category)}&countries_tags=en:india&fields=${OFF_FIELDS}&page_size=50&sort_by=unique_scans_n`;
-  const r = await Native.getJson(url);
+  const url = `${OFF}/api/v2/search?categories_tags=${encodeURIComponent(product.category)}&countries_tags=en:india&fields=${OFF_SEARCH_FIELDS}&page_size=50&sort_by=unique_scans_n`;
+  const r = await getJsonRetry(url);
   if (!r.ok) return { ok: false, reason: "offline" };
   const out = [];
   for (const p of r.json.products || []) {
