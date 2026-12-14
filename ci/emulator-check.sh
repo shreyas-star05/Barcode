@@ -97,6 +97,8 @@ for p in d.get("products",[]):
     n=p.get("nutriments",{})
     if all(k in n for k in ("energy-kcal_100g","sugars_100g","fat_100g","saturated-fat_100g")) and p.get("code","").isdigit():
         print(p["code"]); break' 2>/dev/null)
+# Open Food Facts' search is often busy; Parle-G (scored fine on an earlier run) is the fallback.
+[ -n "$CODE" ] || CODE=8901719134845
 if [ -n "$CODE" ]; then
   A logcat -c || true
   go --es lookup "$CODE"

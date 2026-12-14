@@ -21,7 +21,7 @@ object Mirage {
     // Pinned to one published version of the weights, checked by SHA-256 after download.
     private const val WEIGHTS_URL = "https://huggingface.co/Cactus-Compute/mirage/resolve/76c1e9e53381aca8fc3843c636216c96ff220122/mirage.cact"
     private const val WEIGHTS_SHA256 = "4249a0f7515272ff76b9414bec17d7e7daf84b15b66c7fb4f17fce1e66f9f237"
-    private const val MIRAGE_BIT = 4
+    private const val MIRAGE_BIT = 4 // CACTUS_VISION in cactus.h
     // Ask only for text, with room for a full nutrition table.
     private const val OPTIONS = """{"sections":["text"],"max_text_lines":256}"""
 

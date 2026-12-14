@@ -13,6 +13,7 @@ file(GLOB CACTUS_STATIC "${CACTUS_DIR}/*.a")
 message(STATUS "Cactus static libraries: ${CACTUS_STATIC}")
 
 add_library(barcode_mirage SHARED mirage_jni.cpp)
+target_include_directories(barcode_mirage PRIVATE "${CACTUS_DIR}")
 
 # Extra flags the engine needs (for example OpenMP) can be listed in cactus/link_flags.txt by the fetch script.
 set(CACTUS_EXTRA_FLAGS "")

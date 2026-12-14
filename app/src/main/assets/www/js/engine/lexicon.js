@@ -96,7 +96,10 @@ export const NOVA4_INGREDIENTS = W(
   "protein concentrates?|isolated [a-z]+ protein|soy protein|soya protein|textured vegetable protein|lecithin|" +
   "modified starch|cocoa butter equivalents?|non dairy creamer|creamer|sweeteners?|colou?rs?|emulsifiers?|" +
   "stabili[sz]ers?|thickeners?|gelling agents?|glazing agents?|humectants?|firming agents?|sequestrants?|" +
-  "anti ?foaming agents?|bulking agents?|carbonating agents?|flavou?r enhancers?|polydextrose");
+  "anti ?foaming agents?|bulking agents?|carbonating agents?|flavou?r enhancers?|polydextrose|" +
+  // Industrial sugars, fibres and protein extracts (NOVA's "substances of no or rare culinary use")
+  "fructose|fruit juice concentrates?|oligofructose|inulin|resistant dextrin|citrus fib(?:re|er)s?|" +
+  "(?:pea|peanut|groundnut|rice|almond|potato|egg white) proteins?");
 export const NOVA3_INGREDIENTS = W(
   "salt|sugar|jaggery|honey|vegetable oils?|edible vegetable oils?|refined [a-z ]*oils?|oils?|butter|ghee|" +
   "vegetable fats?|starch|preservatives?|anti ?caking agents?|baking powder|vinegar|raising agents?|leavening");

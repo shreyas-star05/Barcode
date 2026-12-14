@@ -11,15 +11,8 @@
 #include <string>
 #include <vector>
 
-// The engine's C interface, as the Cactus Python package binds it with ctypes
-// (cactus/agent/runtime.py): load(bytes, uint64), models(), last_error(), describe(...).
-extern "C" {
-int cactus_load(const char* data, uint64_t size);
-int cactus_models(void);
-const char* cactus_last_error(void);
-int cactus_describe(const char* rgb, int width, int height, const char* options,
-                    const char* language, const char* keywords, char* out, int capacity);
-}
+// The engine's own C header, shipped with the Cactus 4.2.2 Android build.
+#include "cactus.h"
 
 #define LOG_TAG "BarcodeMirageJNI"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
@@ -44,7 +37,7 @@ Java_com_shreyas_barcode_MirageNative_loadFile(JNIEnv* env, jclass, jstring jpat
     fclose(f);
     if (got != buf.size()) return -1003;
     std::lock_guard<std::mutex> guard(g_lock);
-    int code = cactus_load(buf.data(), static_cast<uint64_t>(buf.size()));
+    int code = cactus_load(reinterpret_cast<const unsigned char*>(buf.data()), static_cast<unsigned long long>(buf.size()));
     LOGI("cactus_load(%ld bytes) = %d", n, code);
     return code;
 }
@@ -88,7 +81,7 @@ Java_com_shreyas_barcode_MirageNative_describe(JNIEnv* env, jclass, jbyteArray j
         int capacity = 1 << 20;
         for (int attempt = 0; attempt < 2; ++attempt) {
             std::vector<char> out(static_cast<size_t>(capacity), 0);
-            code = cactus_describe(reinterpret_cast<const char*>(px), width, height, options, nullptr, nullptr, out.data(), capacity);
+            code = cactus_describe(reinterpret_cast<const unsigned char*>(px), width, height, options, nullptr, nullptr, out.data(), capacity);
             if (code >= 0) {
                 result.assign(out.data(), strnlen(out.data(), out.size()));
                 break;
